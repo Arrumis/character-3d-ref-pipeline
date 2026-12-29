@@ -1,0 +1,100 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>キャラクター資料作成 ｜ v3</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:1010px;padding:4vw;background:#f1f4f6;color:#173544;font:16px/1.7 "Yu Gothic UI",sans-serif}section{background:white;border:1px solid #dae3e8;padding:clamp(16px,3vw,32px);margin:20px 0;border-radius:15px}h1,h2{margin:0 0 10px;line-height:1.3}h2{font-size:21px}small,a,b{color:#00695e}label{display:block}input,button,textarea{font:inherit;border-radius:7px;border:1px solid #b4c7ca;padding:7px}input:not([type=checkbox]),textarea{width:100%}button{background:white;cursor:pointer;padding:7px 15px;margin:3px}button:hover{background:#e4f5f3}button[type=submit]{background:#006757;color:white}input[type=checkbox]{accent-color:#006757;width:18px;height:18px;vertical-align:middle}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}#opts label{padding:9px;background:#f5f7f9;border-radius:7px}#opts label:has(:checked){background:#dff3ed}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}dialog{width:min(880px,92%);border:1px solid #d5e0df;border-radius:16px;color:inherit;padding:0 24px}dialog::backdrop{background:#142e39aa}dialog div{position:sticky;top:0;background:white;display:flex;align-items:center;justify-content:space-between;padding:9px 0}#result{overflow-wrap:anywhere;color:#00695e}button:focus-visible,a:focus-visible{outline:3px solid #b75621}button[aria-pressed=true]{border-color:var(--accent,#00695e);background:#dff3ed} input:disabled{opacity:.6} @media(max-width:520px){#opts{grid-template-columns:1fr 1fr;gap:7px}#opts label{font-size:14px}h1{font-size:25px}button{font-size:14px;padding:9px}}a{display:inline-block;margin-right:15px}p{margin:8px 0 15px}</style>
+<small>CHARACTER REFERENCE　 /　 VERSION 3.0</small>
+<h1>キャラクター資料の準備</h1><p>どの絵から描こうか迷ったら、まずは正面、右側面、左側面、背面の4枚から。作りたい資料を選ぶと、AIに渡す設定と手順がまとまります。</p>
+<a href="references/01_制作手順.md">制作手順</a><a href="references/02_プロンプト集.md">依頼文集</a><a href="references/03_検品.md">検品項目</a><a href="references/整列ガイド.md">整列ガイド</a>
+<form id="setup"><section><h2>01　基本設定</h2><div class="grid">
+<label>キャラクター名<input id="name" required maxlength="60" placeholder="名前を入力"></label>
+<label>身長（cm・頭飾りを除く）<input id="height" type="number" required min="1" max="9999" placeholder="例　158"></label>
+<label>頭身の目安<input id="ratio" placeholder="指定なし"></label>
+<label>基本衣装名<input id="base" value="ベース衣装" required></label>
+<label>外装名<input id="coat" value="外装着用"></label>
+</div></section>
+<section><h2>02　必要な資料を選択</h2>
+<p>基本の4枚に、必要な資料を足してください。チェックを外した項目は今回の作業リスト、検品、一覧から外れます。後から選び直すこともできます。</p>
+<button type="button" id="min">基本4面のみ</button><button type="button" id="std">標準</button><button type="button" id="all">全項目</button>　<b id="count"></b>
+<div id="opts" class="grid"></div>
+<p>犬耳や帽子を着けた姿と外した姿を比べたいときは「頭部装飾」を選びます。「ターンテーブル」は静止画です。一周する動画も欲しいときは「動画」を選んでください。</p>
+<label>追加の図（1行につき1枚）<textarea id="more" rows="2" placeholder="例　背中のリボン拡大"></textarea></label>
+</section>
+<section>
+<button type="submit" id="download">AIに渡すZIPを保存</button>
+<button type="submit" id="json">設定.json だけ保存</button>
+<p>保存したZIPをAIに渡して「一緒に設定画を作ろう」と伝えてください。正面の絵がまだなら、そこから一緒に作れます。</p>
+<p id="result" role="status"></p>
+</section></form>
+<dialog id="doc"><div><strong id="doctitle"></strong><button id="close" type="button">閉じる</button></div><pre id="body"></pre></dialog>
+<script>
+@@ORDER@@
+</script>
+<script>
+const template=@@SETTINGS@@;
+const sources=@@FILES@@;
+const el=k=>document.getElementById(k), opts=el('opts');
+for(const [key,v] of Object.entries(template.工程)){
+ const label=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=v;c.value=key;label.append(c,' '+key);opts.append(label)
+}
+const boxes=[...opts.querySelectorAll('input')];
+function sync(){for(const k of ['min','std','all'])el(k).setAttribute('aria-pressed',boxes.every(x=>x.checked===(k==='std'?template.工程[x.value]:k==='all')));el('count').textContent='選択 '+boxes.filter(x=>x.checked).length+' / '+boxes.length;el('coat').disabled=!boxes.find(x=>x.value==='外装').checked}
+for(const mode of ['min','std','all'])el(mode).onclick=()=>{for(const c of boxes)c.checked=mode==='std'?template.工程[c.value]:mode==='all';sync()};
+opts.onchange=sync;sync();
+el('setup').onsubmit=e=>{
+ e.preventDefault();const v=k=>el(k).value.trim();
+ const spec={...template,キャラクター:v('name'),基準身長_cm:Number(v('height')),基本衣装名:v('base'),外装名:el('coat').disabled?'外装着用':(v('coat')||'外装着用'),頭身目安:v('ratio')||'指定なし',工程:Object.fromEntries(boxes.map(x=>[x.value,x.checked])),追加図:v('more').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)};
+ if([spec.キャラクター,spec.基本衣装名,spec.外装名,...spec.追加図].some(x=>!x||x.length>60||/[<>:"\/\\|?*\x00-\x1f]/.test(x)||/^\.|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(x))){
+   el('result').textContent='名前は60文字以内で、ファイル名に使える文字で入力してください。';return
+ }
+ if(new Set(spec.追加図.map(x=>x.toLowerCase())).size!==spec.追加図.length){el('result').textContent='追加の図の名前が重複しています。';return}
+ if(/未記入|要記入|\{\{.*?\}\}/.test(JSON.stringify(spec))){el('result').textContent='仮の記入欄を実際の内容に置き換えてください。';return}
+ const data=JSON.stringify(spec,null,2), jsonOnly=e.submitter?.id==='json';
+ const blob=jsonOnly?new Blob([data],{type:'application/json'}):makeZip(data,spec);
+ const a=document.createElement('a');
+ a.download=jsonOnly?'設定.json':spec.キャラクター+'_資料作成.zip';
+ a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ el('result').textContent='「'+a.download+'」の保存先をご確認ください。';
+};
+function bytes(key){return Uint8Array.from(atob(sources[key]),c=>c.charCodeAt(0))}
+for(const link of document.querySelectorAll('a[href^="references/"]')){
+ const key=link.getAttribute('href');
+ if(!Object.hasOwn(sources,key))continue;
+ link.addEventListener('click',e=>{
+  e.preventDefault();el('doctitle').textContent=link.textContent;
+  el('body').textContent=new TextDecoder().decode(bytes(key));
+  el('doc').showModal();el('doc').scrollTop=0;
+ });
+}
+el('close').onclick=()=>el('doc').close();
+// UTF-8 ZIP, uncompressed. The payload is text only, bundled when this HTML is built.
+const table=Uint32Array.from({length:256},(_,n)=>{
+ for(let i=0;i<8;i++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;
+ return n>>>0;
+});
+function makeZip(settings,spec){
+ const enc=new TextEncoder(), local=[], directory=[];
+ let offset=0,total=0;
+ function add(name,data){
+  const path=enc.encode(name);
+  let crc=0xffffffff;
+  for(const x of data)crc=table[(crc^x)&255]^(crc>>>8);
+  const file=new DataView(new ArrayBuffer(30)), cd=new DataView(new ArrayBuffer(46));
+  file.setUint32(0,0x04034b50,true); file.setUint16(4,20,true);file.setUint16(6,0x800,true);
+  file.setUint16(12,33,true); // DOS date 1980-01-01
+  file.setUint32(14,~crc,true);file.setUint32(18,data.length,true);file.setUint32(22,data.length,true);
+  file.setUint16(26,path.length,true);
+  cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);
+  new Uint8Array(cd.buffer,6,26).set(new Uint8Array(file.buffer,4,26));
+  cd.setUint32(42,offset,true);
+  local.push(file,path,data);directory.push(cd,path);
+  offset+=30+path.length+data.length;total+=46+path.length;
+ }
+ const names=Object.keys(sources);
+ for(const n of names)add(n,bytes(n));
+ add('設定.json',enc.encode(settings));
+ add('制作順.md',enc.encode(window.projectOrder(spec)));
+ const end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);
+ end.setUint16(8,names.length+2,true);end.setUint16(10,names.length+2,true);
+ end.setUint32(12,total,true);end.setUint32(16,offset,true);
+ return new Blob([...local,...directory,end],{type:'application/zip'});
+}
+</script></html>
