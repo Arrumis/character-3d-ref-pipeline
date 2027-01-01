@@ -47,6 +47,8 @@ python scripts/pipeline.py check ../案件A
 python scripts/pipeline.py publish ../案件A --version v001
 ~~~
 
+決定稿ZIPの「引き継ぎ.md」「一覧.html」「03_設定データ/設定仕様.json」には原画の優先順位が自動で入ります。3Dモデル制作を引き継ぐAIには、最初に「引き継ぎ.md」を読むよう案内してください。
+
 検品が済むと「決定稿/v001」と同じ名前のZIPができます。改訂するときは v002 など別の番号を使います。渡すのはそのZIPだけです。没にした案、参考資料、修正中の絵は入りません。
 
 AI用ZIPには必要なスクリプトが入っています。設定画面とテストはテンプレート本体にあります。テストには `python -B -m unittest discover -s tests -v` を使います。

@@ -53,6 +53,10 @@ class Order(unittest.TestCase):
   self.cmd('review','--verdict','keep','--note','変更なし')
   self.cmd('publish','--version','v001')
   with zipfile.ZipFile(self.r/'決定稿/v001.zip') as z:
+   for path in ('引き継ぎ.md','一覧.html','03_設定データ/設定仕様.json'):
+    text=z.read(path).decode('utf8')
+    for phrase in ('正面を1位','左右の側面と背面を同率2位','その他の角度','すべて同率4位','ユーザーに確認'):
+     self.assertIn(phrase,text,path)
    self.assertEqual(sum(k.endswith('.png') for k in z.namelist()),4)
    self.assertFalse(any('没/' in k for k in z.namelist()))
   self.assertEqual(len(list((self.r/'没').rglob('*.png'))),4)

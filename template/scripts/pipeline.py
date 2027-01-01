@@ -140,6 +140,8 @@ def verify_links(path):
     for url in parser.urls:
         require(url[1:] in parser.ids if url.startswith('#') else inside(path.parent,unquote(url)).is_file(),'リンク切れ '+url)
     return len(parser.urls)
+VIEW_PRIORITY = '原画どうしで同じ箇所の描写が食い違う場合は、正面を1位、左右の側面と背面を同率2位、その他の角度（斜め45度・斜め上・真上など）をすべて同率4位とします。上位の原画で見えない部分は、その部分が見える原画の中で最も順位の高いものを使います。同順位で判断がつかない場合は、違いを示してユーザーに確認します。'
+
 def publish(root,s,entries,version):
     require(re.fullmatch('v[0-9]{3,6}',version),'版は v001 形式')
     out=inside(root,'決定稿/'+version)
@@ -147,7 +149,7 @@ def publish(root,s,entries,version):
     out.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         stage=Path(tmp)/'output';stage.mkdir()
-        items=[];sources={};guide=['# '+s['キャラクター']+'　'+version,'','正面と寸法、顔と髪、衣装と細部、色と質感の順に、有効な資料だけ参照してください。推定部分の由来は承認後も出典に残しています。']
+        items=[];sources={};guide=['# '+s['キャラクター']+'　'+version,'','## 3Dモデル制作時の原画の優先順位','',VIEW_PRIORITY,'','## 資料の見方','','正面と寸法、顔と髪、衣装と細部、色と質感の順に、有効な資料だけ参照してください。推定部分の由来は承認後も出典に残しています。']
         if s['工程']['動画']:guide.append('映像の台座、接続穴、余分な光沢は採用せず、静止画を優先します。')
         guide.extend(['',s.get('引き継ぎ',''),''])
         from urllib.parse import quote
@@ -159,7 +161,7 @@ def publish(root,s,entries,version):
             sources[k]={field:value for field,value in rec.items() if field not in ('場所','作業元')}
             items.append(dict(section=section,title=title,path=k,origin=rec['出典']+'・承認済み'))
             guide.append('- ['+title+']('+quote(k)+')　'+rec['出典']+'／'+rec['根拠'])
-        spec=dict(s,版=version)
+        spec=dict(s,版=version,原画の優先順位=VIEW_PRIORITY)
         if not s['工程']['外装']:spec.pop('外装名',None)
         spec['工程']=[k for k,v in s['工程'].items() if v]
         (stage/'03_設定データ').mkdir(exist_ok=True)

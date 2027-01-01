@@ -64,6 +64,8 @@ def _palette(colors):
 
 def render(spec, items):
     """Return standalone HTML for a page at the root of the supplied relative paths."""
+    priority = _text(spec.get("原画の優先順位"))
+    notice = f'<p><strong>3Dモデル制作時の原画の優先順位</strong><br>{priority}</p>' if priority else ''
     name = _text(spec.get("キャラクター") or "キャラクター")
     items = list(items)
     meta = []
@@ -94,7 +96,7 @@ def render(spec, items):
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{name} ｜ 制作資料一覧</title><style>{_STYLE}</style></head>'
             f'<body id="top"><header>キャラクター設定資料　 /　 {len(items)}点'
-            f'<h1>{name}</h1><div class="meta">{"".join(meta)}</div></header>'
+            f'<h1>{name}</h1><div class="meta">{"".join(meta)}</div>{notice}</header>'
             f'<nav aria-label="目次">{"".join(nav)}</nav><main>{"".join(sections)}</main>'
             '<footer>画像を選ぶと拡大します。資料名から元のファイルを開けます。'
             '　<a href="#top">先頭に戻る ↑</a></footer>'
